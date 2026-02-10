@@ -15,6 +15,8 @@ enum class InputFlag {
 int main(const int argc, const char* const argv[]) {
     sf::RenderWindow window(sf::VideoMode({800, 600}), "My window");
     window.setFramerateLimit(60);
+    window.setPosition(sf::Vector2i(100, 100));
+
     std::map<int, sf::RenderWindow> optionalWindows;
 
     Layers layers{{
@@ -44,7 +46,9 @@ int main(const int argc, const char* const argv[]) {
     }
     std::ranges::for_each(optionalWindows, [](std::pair<const int, sf::RenderWindow>& x) {
         x.second.setFramerateLimit(60);
+        x.second.setPosition(sf::Vector2i(100 + 800 * x.first + 50, 100 + 600 + 50));
     });
+
     float velocityStep = 1.f;
     InputFlag inputFlag = InputFlag::None;
     // run the program as long as the window is open
@@ -65,47 +69,55 @@ int main(const int argc, const char* const argv[]) {
                     };
                 }
             } else if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
-                std::ranges::for_each(
-                    layers.layers, [key, &velocityStep, &inputFlag](const Layer& l) {
-                        switch (key->scancode) {
-                            case sf::Keyboard::Scancode::Up:
-                                ObjectGenerator::raiseVelocity(l.objects, {0.f, -velocityStep});
-                                break;
-                            case sf::Keyboard::Scancode::Down:
-                                ObjectGenerator::raiseVelocity(l.objects, {0.f, velocityStep});
-                                break;
-                            case sf::Keyboard::Scancode::Left:
-                                ObjectGenerator::raiseVelocity(l.objects, {-velocityStep, 0.0f});
-                                break;
-                            case sf::Keyboard::Scancode::Right:
-                                ObjectGenerator::raiseVelocity(l.objects, {velocityStep, 0.f});
-                                break;
-                            case sf::Keyboard::Scancode::Space:
-                                if (inputFlag == InputFlag::ChangeSetings) {
-                                    break;
-                                }
-                                velocityStep += 0.5f;
-                                std::println("velocity step: {}", velocityStep);
-                                inputFlag = InputFlag::ChangeSetings;
-                                break;
-                            case sf::Keyboard::Scancode::LAlt:
-                                if (inputFlag == InputFlag::ChangeSetings) {
-                                    break;
-                                }
-                                velocityStep -= 0.5f;
-                                velocityStep = std::max(0.5f, velocityStep);
-                                std::println("velocity step: {}", velocityStep);
-                                break;
-                            case sf::Keyboard::Scancode::S:
-                                if (inputFlag == InputFlag::ChangeSetings) {
-                                    break;
-                                }
-                                ObjectGenerator::stopAll(l.objects);
-                                inputFlag = InputFlag::ChangeSetings;
-                                break;
-                            default:;
-                        };
-                    });
+                switch (key->scancode) {
+                    case sf::Keyboard::Scancode::Up:
+                        std::ranges::for_each(layers.layers, [&velocityStep](const Layer& l) {
+                            ObjectGenerator::raiseVelocity(l.objects, {0.f, -velocityStep});
+                        });
+                        break;
+                    case sf::Keyboard::Scancode::Down:
+                        std::ranges::for_each(layers.layers, [&velocityStep](const Layer& l) {
+                            ObjectGenerator::raiseVelocity(l.objects, {0.f, velocityStep});
+                        });
+                        break;
+                    case sf::Keyboard::Scancode::Left:
+                        std::ranges::for_each(layers.layers, [&velocityStep](const Layer& l) {
+                            ObjectGenerator::raiseVelocity(l.objects, {-velocityStep, 0.0f});
+                        });
+                        break;
+                    case sf::Keyboard::Scancode::Right:
+                        std::ranges::for_each(layers.layers, [&velocityStep](const Layer& l) {
+                            ObjectGenerator::raiseVelocity(l.objects, {velocityStep, 0.f});
+                        });
+                        break;
+                    case sf::Keyboard::Scancode::Space:
+                        if (inputFlag == InputFlag::ChangeSetings) {
+                            break;
+                        }
+                        velocityStep += 0.5f;
+                        std::println("velocity step: {}", velocityStep);
+                        inputFlag = InputFlag::ChangeSetings;
+                        break;
+                    case sf::Keyboard::Scancode::LAlt:
+                        if (inputFlag == InputFlag::ChangeSetings) {
+                            break;
+                        }
+                        velocityStep -= 0.5f;
+                        velocityStep = std::max(0.5f, velocityStep);
+                        std::println("velocity step: {}", velocityStep);
+                        break;
+                    case sf::Keyboard::Scancode::S:
+                        if (inputFlag == InputFlag::ChangeSetings) {
+                            break;
+                        }
+                        std::ranges::for_each(layers.layers, [](const Layer& l) {
+                            ObjectGenerator::stopAll(l.objects);
+                        });
+                        inputFlag = InputFlag::ChangeSetings;
+                        break;
+                    default:;
+                };
+
             } else if (const auto* key = event->getIf<sf::Event::KeyReleased>()) {
                 std::ranges::for_each(layers.layers, [key, &inputFlag](const Layer& l) {
                     switch (key->scancode) {
