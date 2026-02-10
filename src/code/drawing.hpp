@@ -12,9 +12,10 @@ class Drawler : public sf::Drawable {
     void draw(sf::RenderTarget& target, sf::RenderStates states) const {
         sf::RectangleShape background({800.f, 600.f});
         background.setFillColor(_objects.color);
+        background.setPosition({0.f, 0.f});
         target.draw(background, states);
-        for (const auto& d : _objects.position) {
-            sf::CircleShape circle(5.f);
+        for (const auto& [d, size] : std::views::zip(_objects.position, _objects.size)) {
+            sf::CircleShape circle(size);
             circle.setPosition(d);
             circle.setFillColor(sf::Color::White);
             target.draw(circle, states);

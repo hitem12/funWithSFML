@@ -18,25 +18,57 @@ class ObjectGenerator {
             v += d_velocity;
         }
     }
+    static void stopAll(Objects& obj) {
+        for (auto& v : obj.velocity) {
+            v = sf::Vector2f(0.f, 0.f);
+        }
+    }
     static void updateState(Objects& obj) {
         std::vector<sf::Vector2f> newPositionState;
         std::vector<sf::Vector2f> newVelocityState;
         newPositionState.reserve(obj.position.size());
         newVelocityState.reserve(obj.velocity.size());
         constexpr sf::FloatRect gameField({0.f, 0.f}, {800.f, 600.f});
-        for (auto const& [p, v] : std::views::zip(obj.position, obj.velocity)) {
+        for (auto const& [p, v, size] : std::views::zip(obj.position, obj.velocity, obj.size)) {
             auto newPosition = p + v;
-            if (gameField.contains(newPosition)) {
+            const bool overLeft =
+                newPosition.x <=
+                std::min(gameField.position.x, gameField.position.x + gameField.size.x);
+            const bool overRight =
+                (newPosition.x + 2 * size) >
+                std::max(gameField.position.x, gameField.position.x + gameField.size.x);
+            const bool overTop = newPosition.y <= std::min(gameField.position.y,
+                                                           gameField.position.y + gameField.size.y);
+            const bool overBottom =
+                (newPosition.y + 2 * size) >
+                std::max(gameField.position.y, gameField.position.y + gameField.size.y);
+            if (!overLeft && !overRight && !overTop && !overBottom) {
                 newPositionState.emplace_back(newPosition);
                 newVelocityState.emplace_back(v);
             } else {
-                newPositionState.emplace_back(p);
-                newVelocityState.emplace_back(-v);
+                if (overLeft || overRight) {
+                    newPosition.x = std::clamp(newPosition.x, gameField.position.x,
+                                               gameField.position.x + gameField.size.x - size);
+                }
+                if (overTop || overBottom) {
+                    newPosition.y = std::clamp(newPosition.y, gameField.position.y,
+                                               gameField.position.y + gameField.size.y - size);
+                }
+                newPositionState.emplace_back(newPosition);
+                const int collisions = overBottom + overTop + overLeft + overRight;
+                if (collisions > 1) {
+                    newVelocityState.emplace_back(-v);
+                    continue;
+                }
+                newVelocityState.emplace_back(
+                    reflect(v, sf::Vector2f{overLeft || overRight ? 1.f : 0.f,
+                                            overTop || overBottom ? 1.f : 0.f}));
             }
         }
         obj.position = newPositionState;
         obj.velocity = newVelocityState;
     }
+
     static void resolveColision(Objects& obj) {
         std::vector<sf::Vector2f> newVelocityState = obj.velocity;
         for (size_t i = 0; i < obj.position.size(); ++i) {
@@ -46,21 +78,15 @@ class ObjectGenerator {
                 circle.setPosition(obj.position[i]);
                 circle_2.setPosition(obj.position[j]);
                 if (circle.getGlobalBounds().findIntersection(circle_2.getGlobalBounds())) {
-                    // auto normal = obj.position[i] - obj.position[j];
-                    // ObjectGenerator::reflect(obj.velocity[i], normal / normal.length());
-
-                    // auto vRel =
-                    //     std::ranges::fold_left(std::vector{obj.velocity[i], obj.velocity[j]},
-                    //                            sf::Vector2f(), std::minus<sf::Vector2f>());
-                    // std::atan2(obj.velocity[i].y, obj.velocity[j].x);
                     obj.velocity[i] = -obj.velocity[i];
                     obj.velocity[j] = -obj.velocity[j];
                 }
             }
         }
     }
-    static sf::Vector2f reflect(const sf::Vector2f& v, const sf::Vector2f& normal) {
-        float dot = v.x * normal.x + v.y + normal.y;
-        return v - 2.f * dot * normal;
+    static sf::Vector2f reflect(const sf::Vector2f& lhs, const sf::Vector2f& rhs) {
+        float dot = lhs.dot(rhs);
+        auto normal = rhs.normalized();
+        return lhs - 2.f * dot * normal;
     }
 };
