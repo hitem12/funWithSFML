@@ -16,6 +16,7 @@ class Drawler : public sf::Drawable {
         target.draw(background, states);
         for (const auto& [d, size] : std::views::zip(_objects.position, _objects.size)) {
             sf::CircleShape circle(size);
+            circle.setOrigin({size, size});
             circle.setPosition(d);
             circle.setFillColor(sf::Color::White);
             target.draw(circle, states);

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-add_library(graphic_fun_lib  code/dataGenerators.cpp)
+add_library(graphic_fun_lib  code/dataGenerators.cpp gameLoopsProcessors.cpp)
 target_include_directories(graphic_fun_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(graphic_fun_lib PUBLIC
     SFML::System
@@ -8,6 +8,9 @@ target_link_libraries(graphic_fun_lib PUBLIC
     # SFML::Network
     # SFML::Audio
     SFML::Graphics
+    ImGui-SFML::ImGui-SFML
+    imgui::imgui
+    CLI11::CLI11
   )
 add_executable(graphic_fun main.cpp)
 target_link_libraries(graphic_fun 

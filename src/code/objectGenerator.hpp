@@ -2,10 +2,10 @@
 #include <SFML/Graphics/CircleShape.hpp>
 #include <algorithm>
 #include <cmath>
+#include <iostream>
 #include <ranges>
 
 #include "data/Layers.hpp"
-
 class ObjectGenerator {
    public:
     static void addObject(Objects& obj, const sf::Vector2f& position, float size) {

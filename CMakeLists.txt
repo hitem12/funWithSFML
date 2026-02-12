@@ -5,6 +5,9 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(SFML REQUIRED)
+find_package(ImGui-SFML REQUIRED)
+find_package(ImGui REQUIRED)
+find_package(CLI11 REQUIRED)
 add_subdirectory(src)
 
 if(BUILD_TESTING)
