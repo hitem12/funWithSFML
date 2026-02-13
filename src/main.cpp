@@ -23,7 +23,7 @@ int main(const int argc, const char* const argv[]) {
         ->default_val(false);
     CLI11_PARSE(app, argc, argv);
     sf::RenderWindow window(sf::VideoMode({800, 600}), "My window");
-    window.setFramerateLimit(60);
+    window.setVerticalSyncEnabled(true);
     window.setPosition(sf::Vector2i(100, 100));
     if (!ImGui::SFML::Init(window, true)) {
         std::println(stderr, "Failed to initialize ImGui-SFML");
@@ -75,7 +75,7 @@ int main(const int argc, const char* const argv[]) {
     SFEventLoopVariables loopVariables;
     while (window.isOpen()) {
         const auto timePoint = std::chrono::steady_clock::now();
-        const auto deltaTime = timePoint - lastFrameTime;
+        auto deltaTime = timePoint - lastFrameTime;
         lastFrameTime = timePoint;
 
         // check all the window's events that were triggered since the last iteration of the loop
@@ -96,10 +96,91 @@ int main(const int argc, const char* const argv[]) {
             }
         }
 
-        ImGui::SFML::Update(window, sf::microseconds(deltaTime.count()));
+        ImGui::SFML::Update(
+            window, sf::Time(std::chrono::duration_cast<std::chrono::microseconds>(deltaTime)));
 
         ImGui::ShowDemoWindow();
+        ImGui::SetNextWindowSize({200, 100}, ImGuiCond_FirstUseEver);
+        if (ImGui::Begin("Trace", nullptr, ImGuiWindowFlags_MenuBar)) {
+            if (ImGui::BeginMenuBar()) {
+                if (ImGui::BeginMenu("Options")) {
+                    ImGui::MenuItem("Stop", nullptr, &loopVariables.testbool);
+                    ImGui::EndMenu();
+                }
+                ImGui::EndMenuBar();
+            }
+            ImGui::End();
+        }
+        if (ImGui::Begin("Debug", nullptr)) {
+            static int selectedLayerId = 0;
+            // right
+            {
+                for (const Layer& l : std::views::all(layers.layers)) {
+                    ImGui::BeginChild("left pane", ImVec2(150, 0),
+                                      ImGuiChildFlags_Borders | ImGuiChildFlags_ResizeX);
+                    char label[128];
+                    sprintf(label, "Layer %d", l.zIndex);
+                    if (ImGui::Selectable(label, selectedLayerId == l.zIndex,
+                                          ImGuiSelectableFlags_::ImGuiSelectableFlags_None)) {
+                        selectedLayerId = l.zIndex;
+                    }
+                    ImGui::EndChild();
+                }
+            }
+            ImGui::SameLine();
+            /*  Middle */
+            static size_t selectedObject = 0;
+            auto selectedLayer = layers.layers.find(selectedLayerId);
+            {
+                if (selectedLayer != layers.layers.end()) {
+                    char label[128];
+                    for (size_t i = 0; i < selectedLayer->objects.position.size(); ++i) {
+                        ImGui::BeginChild("Middle", ImVec2(150, 0),
+                                          ImGuiChildFlags_Borders | ImGuiChildFlags_ResizeX);
+                        if (ImGui::Selectable(std::format("Object {}", i).c_str(),
+                                              selectedObject == i,
+                                              ImGuiSelectableFlags_::ImGuiSelectableFlags_None)) {
+                            selectedObject = i;
+                        }
+                        ImGui::EndChild();
+                    }
+                }
+            }
+            ImGui::SameLine();
+            /* Right */
+            {
+                if (selectedLayer->objects.position.size() > selectedObject &&
+                    selectedLayer->objects.velocity.size() > selectedObject &&
+                    selectedLayer->objects.size.size() > selectedObject) {
+                    ImGui::BeginChild("Right", ImVec2(0, 0), ImGuiChildFlags_Borders);
+                    ImGui::InputFloat2(std::format("Position").c_str(),
+                                       &selectedLayer->objects.position[selectedObject].x);
+                    ImGui::InputFloat2(std::format("Velocity").c_str(),
+                                       &selectedLayer->objects.velocity[selectedObject].x);
+                    ImGui::InputFloat(std::format("Size").c_str(),
+                                      &selectedLayer->objects.size[selectedObject], 0.1f, 1.f);
+                    ImGui::EndChild();
+                }
+            }
 
+            ImGui::End();
+        }
+        ImGuiWindowFlags window_flags =
+            ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize |
+            ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing |
+            ImGuiWindowFlags_NoNav;
+        ImGui::SetNextWindowBgAlpha(0.35f);  // Transparent background
+        if (ImGui::Begin("Overlay", nullptr, window_flags)) {
+            float fps = deltaTime.count() > 0
+                            ? 1.f / (std::chrono::duration<double>(deltaTime).count())
+                            : 0.f;
+            ImGui::Text("FPS sfml: %.1f", fps);
+            ImGui::Text("FPS imgui: %.1f", ImGui::GetIO().Framerate);
+            ImGui::Text(std::format("velocity step: {}", loopVariables.velocityStep).c_str());
+            ImGui::Text(std::format("testbool: {}", loopVariables.testbool).c_str());
+        }
+        ImGui::End();
+        // if (ImGui) std::println("testbool: {}", loopVariables.testbool);
         window.clear(sf::Color::Black);
         for (auto& l : layers.layers) {
             window.setView(l.view);
@@ -115,4 +196,5 @@ int main(const int argc, const char* const argv[]) {
         std::ranges::for_each(layers.layers,
                               [](const Layer& l) { ObjectGenerator::updateState(l.objects); });
     }
+    ImGui::SFML::Shutdown();
 }

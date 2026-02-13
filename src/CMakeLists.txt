@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-add_library(graphic_fun_lib  code/dataGenerators.cpp gameLoopsProcessors.cpp)
+add_library(graphic_fun_lib  code/dataGenerators.cpp gameLoopsProcessors.cpp Overlay.cpp)
 target_include_directories(graphic_fun_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(graphic_fun_lib PUBLIC
     SFML::System

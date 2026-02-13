@@ -12,6 +12,7 @@ struct SFEventLoopVariables {
     float velocityStep = 1.f;
     InputFlag inputFlag = InputFlag::None;
     std::chrono::steady_clock::time_point lastFrameTime = std::chrono::steady_clock::now();
+    bool testbool = false;
 };
 
 class GameLoopsProcessor {
