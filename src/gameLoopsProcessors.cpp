@@ -16,10 +16,8 @@ void GameLoopsProcessor::ProcessSFEvents(const sf::Event& event, sf::RenderWindo
         }
     } else if (const auto* mouseEvent = event.getIf<sf::Event::MouseButtonPressed>()) {
         if (io.WantCaptureMouse) {
-            std::println("key capture by imgui");
             return;
         }
-        std::println("cicked at: {}, {}", mouseEvent->position.x, mouseEvent->position.y);
         for (auto& l : layers.layers | std::views::reverse) {
             if (l.clickArea.contains(mouseEvent->position)) {
                 sf::Vector2f coords = window.mapPixelToCoords(mouseEvent->position, l.view);

@@ -9,5 +9,4 @@ void helper::updateLayerClickArea(const Layer& layer, const sf::Window& window,
     clickArea.position.y = view.position.y * winSize.y;
     clickArea.size.x = view.size.x * winSize.x;
     clickArea.size.y = view.size.y * winSize.y;
-    std::cout << "click area: " << clickArea.position << ", " << clickArea.size << std::endl;
 }

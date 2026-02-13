@@ -65,28 +65,56 @@ class ObjectGenerator {
                                             overTop || overBottom ? 1.f : 0.f}));
             }
         }
-        obj.position = newPositionState;
-        obj.velocity = newVelocityState;
+        Objects newObj = obj;
+
+        newObj.position = newPositionState;
+        newObj.velocity = newVelocityState;
+        resolveColision(obj, newObj);
+        obj = newObj;
     }
 
-    static void resolveColision(Objects& obj) {
-        std::vector<sf::Vector2f> newVelocityState = obj.velocity;
+    static void resolveColision(Objects& previousObj, Objects& obj) {
         for (size_t i = 0; i < obj.position.size(); ++i) {
             for (size_t j = i + 1; j < obj.position.size(); ++j) {
                 auto circle_2 = sf::CircleShape(obj.size[j]);
+                circle_2.setOrigin({obj.size[j], obj.size[j]});
                 auto circle = sf::CircleShape(obj.size[i]);
+                circle.setOrigin({obj.size[i], obj.size[i]});
                 circle.setPosition(obj.position[i]);
                 circle_2.setPosition(obj.position[j]);
                 if (circle.getGlobalBounds().findIntersection(circle_2.getGlobalBounds())) {
-                    obj.velocity[i] = -obj.velocity[i];
-                    obj.velocity[j] = -obj.velocity[j];
+                    sf::Vector2f delta = obj.position[j] - obj.position[i];
+                    float dist = std::sqrt(delta.lengthSquared());
+                    sf::Vector2f normal = (dist != 0) ? delta / dist : sf::Vector2f(1.0f, 0.0f);
+                    sf::Vector2f newposition_1 =
+                        normal * previousObj.size[i] + previousObj.position[i];
+                    sf::Vector2f newposition_2 =
+                        -normal * previousObj.size[j] + previousObj.position[j];
+
+                    auto [newV1, newV2] = resolveColision(obj.velocity[i], obj.velocity[j], normal);
+                    obj.velocity[i] = newV1;
+                    obj.velocity[j] = newV2;
+                    obj.position[i] = newposition_1;
+                    obj.position[j] = newposition_2;
                 }
             }
         }
     }
-    static sf::Vector2f reflect(const sf::Vector2f& lhs, const sf::Vector2f& rhs) {
-        float dot = lhs.dot(rhs);
-        auto normal = rhs.normalized();
-        return lhs - 2.f * dot * normal;
+    static sf::Vector2f reflect(const sf::Vector2f& lhs, const sf::Vector2f& normal) {
+        float dot = lhs.dot(normal);
+        auto norm = normal.normalized();
+        return lhs - 2.f * dot * norm;
+    }
+
+    static std::pair<sf::Vector2f, sf::Vector2f> resolveColision(const sf::Vector2f& v1,
+                                                                 const sf::Vector2f& v2,
+                                                                 const sf::Vector2f& normal) {
+        auto relV = (v2 - v1);
+        float separationVelocity = relV.dot(normal);
+        if (separationVelocity > 0.f) {
+            return {v1, v2};
+        }
+        auto newV = separationVelocity * normal;
+        return {newV, -newV};
     }
 };

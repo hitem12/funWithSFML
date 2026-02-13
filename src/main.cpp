@@ -25,9 +25,7 @@ int main(const int argc, const char* const argv[]) {
     sf::RenderWindow window(sf::VideoMode({800, 600}), "My window");
     window.setFramerateLimit(60);
     window.setPosition(sf::Vector2i(100, 100));
-    if (ImGui::SFML::Init(window, true)) {
-        std::println("ImGui-SFML initialized successfully");
-    } else {
+    if (!ImGui::SFML::Init(window, true)) {
         std::println(stderr, "Failed to initialize ImGui-SFML");
         return -1;
     }
@@ -54,7 +52,11 @@ int main(const int argc, const char* const argv[]) {
     layers.layers.find(2)->view.setViewport(sf::FloatRect({0.25f, 0.25f}, {0.5f, 0.5f}));
     for (auto& l : layers.layers) {
         helper::updateLayerClickArea(l, window, l.clickArea);
-        l.view.setSize({400, 600});
+        if (l.zIndex == 2) {
+            l.view.setSize({400, 300});
+        } else {
+            l.view.setSize({400, 600});
+        }
         if (optionalWindowsFlag) {
             optionalWindows.emplace(l.zIndex, sf::RenderWindow{sf::VideoMode({800, 600}),
                                                                std::format("Layer: {}", l.zIndex)});
@@ -110,9 +112,7 @@ int main(const int argc, const char* const argv[]) {
             win.second.draw(Drawler(layers.layers.find(win.first)->objects));
             win.second.display();
         }
-        std::ranges::for_each(layers.layers, [](const Layer& l) {
-            ObjectGenerator::updateState(l.objects);
-            ObjectGenerator::resolveColision(l.objects);
-        });
+        std::ranges::for_each(layers.layers,
+                              [](const Layer& l) { ObjectGenerator::updateState(l.objects); });
     }
 }
