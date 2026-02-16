@@ -14,7 +14,7 @@
 #include "data/Layers.hpp"
 #include "gameLoopsProcessors.hpp"
 using namespace std::literals;
-
+using namespace vfun;
 int main(const int argc, const char* const argv[]) {
     CLI::App app{"Graphic fun"};
     bool optionalWindowsFlag = false;
@@ -32,7 +32,7 @@ int main(const int argc, const char* const argv[]) {
 
     std::map<int, sf::RenderWindow> optionalWindows;
 
-    Layers layers{{
+    vfun::Layers layers{{
         {Layer{0,
                sf::View{sf::Rect<float>({0, 0}, {800, 600})},
                {},

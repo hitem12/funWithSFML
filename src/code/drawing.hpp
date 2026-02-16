@@ -1,6 +1,7 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 
+namespace vfun {
 class Drawler : public sf::Drawable {
    public:
     Drawler(const Objects& objs) : _objects(objs) {}
@@ -23,4 +24,5 @@ class Drawler : public sf::Drawable {
         }
     }
     const Objects& _objects;
+};
 };

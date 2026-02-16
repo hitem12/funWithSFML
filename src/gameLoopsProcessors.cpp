@@ -5,6 +5,8 @@
 
 #include "code/dataGenerators.hpp"
 #include "code/objectGenerator.hpp"
+
+namespace vfun {
 void GameLoopsProcessor::ProcessSFEvents(const sf::Event& event, sf::RenderWindow& window,
                                          Layers& layers, SFEventLoopVariables& variables,
                                          const ImGuiIO& io) {
@@ -92,3 +94,4 @@ void GameLoopsProcessor::ProcessSFEvents(const sf::Event& event, sf::RenderWindo
         });
     }
 }
+};  // namespace vfun

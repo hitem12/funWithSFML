@@ -5,6 +5,7 @@
 #include <flat_set>
 #include <print>
 #include <vector>
+namespace vfun {
 struct Objects {
     std::vector<sf::Vector2f> position;
     std::vector<sf::Vector2f> velocity;
@@ -50,3 +51,4 @@ inline std::ostream& operator<<(std::ostream& os, const Objects& obj) {
     }
     return os;
 }
+};  // namespace vfun

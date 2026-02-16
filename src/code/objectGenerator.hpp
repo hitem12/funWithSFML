@@ -6,6 +6,8 @@
 #include <ranges>
 
 #include "data/Layers.hpp"
+
+namespace vfun {
 class ObjectGenerator {
    public:
     static void addObject(Objects& obj, const sf::Vector2f& position, float size) {
@@ -117,4 +119,5 @@ class ObjectGenerator {
         auto newV = separationVelocity * normal;
         return {newV, -newV};
     }
+};
 };

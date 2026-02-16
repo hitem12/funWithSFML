@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
 #include "code/objectGenerator.hpp"
-
+using namespace vfun;
 TEST(resolveColision, raiseVelocityTest) {
     Objects object{.position{sf::Vector2f(1.f, 1.f), sf::Vector2f(1.f, 1.f)},
                    .velocity{sf::Vector2f(20.f, 1.f), sf::Vector2f(1.f, 1.f)},
