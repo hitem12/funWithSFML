@@ -8,6 +8,7 @@ find_package(SFML REQUIRED)
 find_package(ImGui-SFML REQUIRED)
 find_package(ImGui REQUIRED)
 find_package(CLI11 REQUIRED)
+find_package(Jolt REQUIRED)
 add_subdirectory(src)
 
 if(BUILD_TESTING)

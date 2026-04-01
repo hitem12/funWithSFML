@@ -13,6 +13,7 @@
 #include "code/objectGenerator.hpp"
 #include "data/Layers.hpp"
 #include "gameLoopsProcessors.hpp"
+#include "joltHello.hpp"
 using namespace std::literals;
 using namespace vfun;
 int main(const int argc, const char* const argv[]) {
@@ -37,19 +38,19 @@ int main(const int argc, const char* const argv[]) {
                sf::View{sf::Rect<float>({0, 0}, {800, 600})},
                {},
                Objects{.color = sf::Color::Cyan}}},
-        {Layer{1,
-               sf::View{sf::Rect<float>({0, 0}, {800, 600})},
-               {},
-               Objects{.color = sf::Color::Magenta}}},
-        {Layer{2,
-               sf::View{sf::Rect<float>({0, 0}, {800, 600})},
-               {},
-               Objects{.color = sf::Color::Green}}},
+        // {Layer{1,
+        //        sf::View{sf::Rect<float>({0, 0}, {800, 600})},
+        //        {},
+        //        Objects{.color = sf::Color::Magenta}}},
+        // {Layer{2,
+        //        sf::View{sf::Rect<float>({0, 0}, {800, 600})},
+        //        {},
+        //        Objects{.color = sf::Color::Green}}},
     }};
 
     layers.layers.find(0)->view.setViewport(sf::FloatRect({0.f, 0.f}, {0.5f, 1.f}));
-    layers.layers.find(1)->view.setViewport(sf::FloatRect({0.5f, 0.f}, {0.5f, 1.f}));
-    layers.layers.find(2)->view.setViewport(sf::FloatRect({0.25f, 0.25f}, {0.5f, 0.5f}));
+    // layers.layers.find(1)->view.setViewport(sf::FloatRect({0.5f, 0.f}, {0.5f, 1.f}));
+    // layers.layers.find(2)->view.setViewport(sf::FloatRect({0.25f, 0.25f}, {0.5f, 0.5f}));
     for (auto& l : layers.layers) {
         helper::updateLayerClickArea(l, window, l.clickArea);
         if (l.zIndex == 2) {
@@ -73,6 +74,8 @@ int main(const int argc, const char* const argv[]) {
     // run the program as long as the window is open
     auto lastFrameTime = std::chrono::steady_clock::now();
     SFEventLoopVariables loopVariables;
+    JoltHello joltHello;
+    joltHello.JoltEntryPoint();
     while (window.isOpen()) {
         const auto timePoint = std::chrono::steady_clock::now();
         auto deltaTime = timePoint - lastFrameTime;
@@ -183,8 +186,19 @@ int main(const int argc, const char* const argv[]) {
         // if (ImGui) std::println("testbool: {}", loopVariables.testbool);
         window.clear(sf::Color::Black);
         for (auto& l : layers.layers) {
-            window.setView(l.view);
-            window.draw(Drawler(l.objects));
+            // window.setView(l.view);
+            auto spherePosition = joltHello.GetSpherePosition();
+            auto floorPosition = joltHello.GetFloorPosition();
+            sf::RectangleShape floorShape;
+            floorShape.setSize({500.f, 5.f});
+            floorShape.setPosition({400 + floorPosition.GetX(), 10 + 300 + floorPosition.GetY()});
+            floorShape.setFillColor(sf::Color::Red);
+            window.draw(floorShape);
+            sf::CircleShape sphereShape(20.f);
+            sphereShape.setPosition({400 + spherePosition.GetX(), 300 + spherePosition.GetY()});
+            sphereShape.setFillColor(sf::Color::White);
+            window.draw(sphereShape);
+            // window.draw(Drawler(l.objects));
         }
         ImGui::SFML::Render(window);
         window.display();
@@ -193,8 +207,10 @@ int main(const int argc, const char* const argv[]) {
             win.second.draw(Drawler(layers.layers.find(win.first)->objects));
             win.second.display();
         }
-        std::ranges::for_each(layers.layers,
-                              [](const Layer& l) { ObjectGenerator::updateState(l.objects); });
+        joltHello.JoltUpdateLoop(deltaTime);
+        // std::ranges::for_each(layers.layers,
+        //                       [](const Layer& l) { ObjectGenerator::updateState(l.objects); });
     }
+    joltHello.JoltExitPoint();
     ImGui::SFML::Shutdown();
 }

@@ -11,6 +11,7 @@ class ExampleRecipe(ConanFile):
         self.requires("imgui/[~1.91.1]")
         self.requires("imgui-sfml/[~3.0]")
         self.requires("cli11/[~2.6.0]")
+        self.requires("joltphysics/5.2.0")
 
 
 

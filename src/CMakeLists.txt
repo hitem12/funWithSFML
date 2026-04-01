@@ -11,6 +11,7 @@ target_link_libraries(graphic_fun_lib PUBLIC
     ImGui-SFML::ImGui-SFML
     imgui::imgui
     CLI11::CLI11
+    Jolt::Jolt
   )
 add_executable(graphic_fun main.cpp)
 target_link_libraries(graphic_fun 
